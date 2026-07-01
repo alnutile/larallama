@@ -33,6 +33,7 @@ audited and is in good shape (see "Codebase audit" below).
 | `larastan/larastan` | `^2.9` | `^3.10` | v3 required for L12 (verified on Packagist) |
 | `nunomaduro/collision` | `^8.0` | `^8.6` | L12 skeleton baseline; keeps `php artisan test` |
 | `phpunit/phpunit` | `^10.5` | `^11.5.3` | L12 ships PHPUnit 11 |
+| `flowframe/laravel-trend` | `^0.2.0` | `^0.5.0` | `^0.2.0` (a `0.x` caret) can't reach the L12-capable `0.4.0`/`0.5.0` |
 
 > These are a **starting point**. `vendor/` is not installed in the CI/web
 > container and composer plugins are disabled there, so the resolution below must
@@ -52,11 +53,27 @@ bump to the next major and re-run.
 composer update --with-all-dependencies
 ```
 
-If resolution fails, the error names the offending package — bump its constraint
-to the next major that lists `illuminate/*: ^12.0` on Packagist and retry. Known
-watch-items: `maatwebsite/excel` (needs a 3.1.x that supports L12), `roach-php/*`,
-`opcodesio/log-viewer`, `webklex/laravel-imap`, `saade/filament-fullcalendar`,
-`malzariey/filament-daterangepicker-filter`.
+If resolution fails, `composer why-not laravel/framework 12.62.0` prints the exact
+blockers. Ignore the `"...replace spatie/once and thus cannot coexist"` line — it is
+Composer noise (framework + illuminate both `replace spatie/once`), never the real cause.
+
+**Dependency resolution was analysed against Packagist (July 2026).** All community
+packages resolve to an L12-capable version within their existing caret constraint —
+verified: `spatie/laravel-sluggable` → 3.8.1, `owenvoke/blade-fontawesome` → 2.9.1,
+`saade/filament-fullcalendar` → 3.2.4 (stays Filament 3), `malzariey/filament-daterangepicker-filter`
+→ 3.4.3 (stays Filament 3), plus `maatwebsite/excel`, `opcodesio/log-viewer`,
+`webklex/laravel-imap` (`>=6.0.0`, open-ended), `vedmant/laravel-feed-reader`
+(`>=5.5.0`, open-ended). No edits needed for those.
+
+#### Known hard blockers (must be handled)
+
+1. **`flowframe/laravel-trend`** — `^0.2.0` cannot reach the L12-capable `0.4.0`/`0.5.0`
+   (caret on a `0.x` version locks to that minor). **Fixed on this branch → `^0.5.0`.**
+2. **`sundance-solutions/larachain-token-count` (dev-main)** — first-party package,
+   its `composer.json` requires `illuminate/contracts: ^10.0|^11.0` (no `^12`), which
+   hard-caps `laravel/framework` at v11. **Fix at the source**: in that repo change it to
+   `"illuminate/contracts": "^10.0|^11.0|^12.0|^13.0"` and push to `main` (this app pins
+   `dev-main`, so `composer update` picks it up on the next run — no tag required).
 
 ### 3. Inertia v2 (coupled frontend change — REQUIRED)
 

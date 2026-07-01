@@ -25,7 +25,7 @@
         "malzariey/filament-daterangepicker-filter": "^3.0",
         "nwidart/laravel-modules": "^12.0",
         "opcodesio/log-viewer": "^3.10",
-        "openai-php/laravel": "^0.8.1",
+        "openai-php/laravel": "^0.20.0",
         "owenvoke/blade-fontawesome": "^2.3",
         "pgvector/pgvector": "^0.2.0",
         "phpoffice/phppresentation": "dev-fix-pptx",

@@ -34,6 +34,7 @@ audited and is in good shape (see "Codebase audit" below).
 | `nunomaduro/collision` | `^8.0` | `^8.6` | L12 skeleton baseline; keeps `php artisan test` |
 | `phpunit/phpunit` | `^10.5` | `^11.5.3` | L12 ships PHPUnit 11 |
 | `flowframe/laravel-trend` | `^0.2.0` | `^0.5.0` | `^0.2.0` (a `0.x` caret) can't reach the L12-capable `0.4.0`/`0.5.0` |
+| `openai-php/laravel` | `^0.8.1` | `^0.20.0` | 0.8.x caps at `laravel ^11`; v0.11.0 first added L12, v0.20.0 adds L13 |
 
 > These are a **starting point**. `vendor/` is not installed in the CI/web
 > container and composer plugins are disabled there, so the resolution below must
@@ -74,6 +75,12 @@ verified: `spatie/laravel-sluggable` → 3.8.1, `owenvoke/blade-fontawesome` →
    hard-caps `laravel/framework` at v11. **Fix at the source**: in that repo change it to
    `"illuminate/contracts": "^10.0|^11.0|^12.0|^13.0"` and push to `main` (this app pins
    `dev-main`, so `composer update` picks it up on the next run — no tag required).
+3. **`openai-php/laravel`** — `^0.8.1` caps at `laravel ^11`; v0.11.0 first added L12,
+   v0.20.0 adds L13. **Fixed on this branch → `^0.20.0`.** This is the only bump that also
+   moves the underlying `openai-php/client` API, but the app uses only the stable core
+   (`OpenAI::chat()->create()`, `embeddings()->create()`, `images()->create()`, `factory()`,
+   `OpenAI::fake()`), unchanged across this range. Confirm with the LLM driver's OpenAI tests:
+   `sail artisan test --filter=OpenAiClientTest`.
 
 ### 3. Inertia v2 (coupled frontend change — REQUIRED)
 
